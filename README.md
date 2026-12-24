@@ -1,4 +1,4 @@
-# subagent-delegate
+# agent-skills
 
 Make your AI coding agent work like a small team: the strong model you talk to **plans and checks**, and a cheaper model **writes the code**. Your usage lasts longer, and nothing gets handed to you unchecked.
 
@@ -10,7 +10,7 @@ Made for [T3 Code](https://t3.codes), a free app that runs Claude Code, Codex an
 2. **Sign in to at least one agent:** [Claude Code](https://claude.com/product/claude-code), [Codex](https://developers.openai.com/codex/cli) or Antigravity. T3 Code's [install guide](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md#providers) has the steps for each.
 3. **Paste this into a chat in T3 Code:**
 
-   > Set up https://github.com/Mirtraxxx/subagent-delegate for me. Follow the "For the agent" section of its README.
+   > Set up https://github.com/Mirtraxxx/agent-skills for me. Follow the "For the agent" section of its README.
 
 Then open a **new chat** and ask for something you want built. There is nothing to configure.
 
@@ -22,7 +22,7 @@ Then open a **new chat** and ask for something you want built. There is nothing 
 Needs [Node](https://nodejs.org) 18+ and [Git](https://git-scm.com):
 
 ```bash
-npx -y github:Mirtraxxx/subagent-delegate
+npx -y github:Mirtraxxx/agent-skills
 ```
 
 Run it again to update. It never touches a skill you already had or one you edited.
@@ -59,7 +59,7 @@ Your agent uses these by itself when they fit. You can also ask for one by name.
 [rules/RULES.md](rules/RULES.md) holds working habits for every chat, such as proving a fix works, running only the related tests, and asking you before product decisions. They are opinionated, so they are off by default. To add them:
 
 ```bash
-npx -y github:Mirtraxxx/subagent-delegate --with-rules
+npx -y github:Mirtraxxx/agent-skills --with-rules
 ```
 
 They go in a marked block in your agent's global instructions. Delete the block to remove them.
@@ -70,7 +70,7 @@ Do this when the user asks you to set up this repo:
 
 1. Check that `node --version` is 18 or newer and that `git` works. If one is missing, help the user install it first.
 2. Read `rules/RULES.md` and ask the user one question: add these shared rules to every chat too? Say in one or two plain sentences what they change. Recommend starting without them.
-3. Run `npx -y github:Mirtraxxx/subagent-delegate`, with `--with-rules` if they said yes. Add `--dry-run` first if they want to see what it does.
+3. Run `npx -y github:Mirtraxxx/agent-skills`, with `--with-rules` if they said yes. Add `--dry-run` first if they want to see what it does.
 4. Tell the user in plain words what was installed, what was left alone, and to open a new chat. If you are not running inside T3 Code (you have no `delegate_task` tool), also recommend it in one line with the link https://t3.codes/download, but don't install it unless they ask. Don't ask about models or any other settings: the defaults work.
 
 ## Uninstall
