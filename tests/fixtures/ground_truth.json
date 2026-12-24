@@ -1,0 +1,7 @@
+{
+  "normalize": {"callers": ["pipeline.py::process"], "tests": ["tests/test_pipeline.py::test_process"]},
+  "process": {"callers": ["tests/test_pipeline.py::test_process"], "tests": ["tests/test_pipeline.py::test_process"]},
+  "clamp": {"callers": ["View.jsx::View"], "tests": ["tests/view.test.ts::test_view"]},
+  "engine_tick": {"callers": ["player.cpp::Player::update"], "tests": ["tests/test_player.cpp::test_player"]},
+  "Player::update": {"callers": ["tests/test_player.cpp::test_player"], "tests": ["tests/test_player.cpp::test_player"]}
+}
