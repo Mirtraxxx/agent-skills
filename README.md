@@ -2,7 +2,7 @@
 
 Make your AI coding agent work like a small team: the strong model you talk to **plans and checks**, and a cheaper model **writes the code**. Your usage lasts longer, and nothing gets handed to you unchecked.
 
-**In a real day of work, the same tokens cost [$223 instead of $345](#how-much-does-it-save): 35% less.**
+**In a real day of work, the Claude tokens cost [$223 instead of $345](#how-much-does-it-save): 35% less.**
 
 Made for [T3 Code](https://t3.codes), a free app that runs Claude Code, Codex and Antigravity in one place, using the subscriptions you already have.
 
@@ -44,16 +44,16 @@ The worker comes from the plan you already have: Sonnet for Claude, Luna for Cod
 
 ## How much does it save?
 
-**One real chat, about 25 hours, on a real project.** Opus 5.6 planned and checked, and 26 Sonnet 5.6 workers wrote most of the code. Priced at Claude's API rates:
+**One real chat, about 25 hours, building Terrarium3D, a mod for the game Terraria.** Opus 5.6 planned and checked, and Sonnet 5.6 workers wrote code. This counts only the Claude part of that chat, at Claude's API prices:
 
 | | With workers | Same tokens, all on Opus |
 |---|---:|---:|
 | Main chat (Opus) | $65 | $65 |
 | 5 jobs kept on Opus | $36 | $36 |
 | 26 jobs given to Sonnet | **$122** | $244 |
-| **Total** | **$223** | **$345** |
+| **Claude total** | **$223** | **$345** |
 
-Sonnet wrote 79% of all the output. A typical Sonnet job cost $4.33 instead of $8.66.
+Sonnet wrote 79% of Claude's output. A typical Sonnet job cost $4.33 instead of $8.66.
 
 On a subscription you don't pay these prices. They only show how much lighter the work is, and your plan may count usage differently.
 
@@ -69,7 +69,8 @@ That's the saving on code lookups, not on your whole bill.
 <details>
 <summary>How this was measured, and what it doesn't prove</summary>
 
-- **Workers:** token counts come from the logs of that chat and all the worker chats it started that left one. Prices per million tokens in December 2026, input / output / cache read / 1-hour cache write: Opus 5.6 $4 / $20 / $0.20 / $8, Sonnet 5.6 $2 / $10 / $0.10 / $4.
+- **Workers:** token counts come from the logs of that chat and its Claude worker chats. Prices per million tokens in December 2026, input / output / cache read / 1-hour cache write: Opus 5.6 $4 / $20 / $0.20 / $8, Sonnet 5.6 $2 / $10 / $0.10 / $4.
+- **Not counted:** the same chat also gave 14 finished jobs to a model running on the owner's PC and 10 to GPT. None of their tokens are in the table, and neither is any saving from them. The main chat's $65 does include the time it spent managing them, in both columns.
 - The job was not done twice. The right column assumes Opus would have used the same number of tokens as Sonnet. It might have needed fewer, which would make the saving smaller. Sonnet costs half as much per token, so a job only stops saving if it takes Sonnet twice the tokens.
 - It's one chat, with Claude only. Codex and Gemini weren't measured, and your numbers will differ. Small edits save nothing, because your agent does them itself.
 - **WireMap:** 40 generated questions per project, compared with a text search plus reading about 20 lines around the first match in up to 20 files. Tokens are estimated as bytes divided by four. WireMap returned less text in 35 of 40 questions on Flask and 37 of 40 on Express. This measures how much is read, not whether the answers are complete.
