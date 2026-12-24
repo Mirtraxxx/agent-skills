@@ -1,35 +1,20 @@
 ---
 name: subagent-delegate
-description: Default coding workflow for any T3 Code main-thread orchestrator (Antigravity/Gemini, Codex, Grok, Pi, Claude). Use BEFORE editing code on any non-trivial feature, bug fix, refactor, test suite, or optimization (>50 lines or multi-file) to delegate exploration and typing to a worker model via a plan-then-execute loop, diff audit, and independent verification—keeping orchestrator tokens for judgment. Also use to set up or update the multi-provider worker fallback order.
+description: MAIN-THREAD ORCHESTRATOR ONLY — NEVER load or follow this skill when you are a delegated subagent/worker (e.g. "Act as the ... sub-agent" or given a bounded task/plan); do the work directly yourself. Default coding workflow for a top-level T3 Code main-thread orchestrator (Claude, Antigravity/Gemini, Codex, Grok) to delegate non-trivial coding (over 50 lines or multiple files) to a worker model via a plan-then-execute loop, diff audit, and independent verification. Asks the user cloud or local worker once per coding session before starting any. Also use to change which workers are the defaults.
 ---
 
 # Subagent Delegate: Strong Orchestrator, Weaker Worker
 
+> **HARD STOP — CLOUD MAIN THREAD ONLY:** Local models never delegate; they write the code themselves. If you are a local model, or a delegated subagent or worker (for example, your prompt starts with `Act as the ... sub-agent`, gives you `Worker house rules`, or assigns you a bounded plan/task), **STOP READING AND IGNORE THIS ENTIRE SKILL**. Do the work directly yourself—**NEVER** call `delegate_task`, `orchestrator_capabilities`, or spawn subagents.
+
 Spend orchestrator tokens on **judgment** (problem framing, plan review, invariant checks, proof verification). Spend worker tokens on **exploration and typing**.
 
-## 1. First-time setup & picking a worker
+## 1. Picking a worker
 
-### One-time `# Worker order` setup
-Look for a `# Worker order` section in `<skill-dir>/references/worker-order.md` (shared across all T3 Code providers) or in your active global instruction file (`AGENTS.md`, `GEMINI.md`, or `CLAUDE.md`). If present, use it and skip setup.
-
-If missing, run this once:
-1. Call `orchestrator_capabilities` to list the active providers, models, and effort options in this T3 Code install.
-2. Show the user that list and ask (using your structured question tool, recommending the strongest available coding worker first) which workers to use, in what order, and at what effort level.
-3. Save the answer to `<skill-dir>/references/worker-order.md` so **every** T3 Code main-thread provider reads the exact same order:
-   ```markdown
-   # Worker order
-
-   Coding jobs go to these workers, first to last; when one runs out of quota, use the next:
-   1. <providerInstanceId> / <model>, <effort>
-   2. ...
-   ```
-4. Tell the user in one line where it's saved and that they can edit or reorder it anytime.
-
-### Picking a worker on each thread
-- Call `orchestrator_capabilities` once per thread before the first `delegate_task`.
-- If a model in the saved order is unavailable, skip to the next one and tell the user.
-- When a worker's quota runs out, move to the next worker in the order instead of writing the code yourself. Never switch to a model outside the saved order without the user's say-so.
-- **Data boundary:** private data (personal datasets, credentials, transcripts, private media) goes **only** to a local worker—never point a cloud worker at a folder containing private data.
+1. **Ask first.** Once per coding session, before the first worker starts, ask with your structured question tool: **cloud or local worker?** Skip it if the user already said. Never start a worker before the answer, and keep the choice for the rest of the session.
+2. **Look up the worker** for that choice in `references/worker-order.md`. The user picks the main chat's model themselves; only the worker is decided there. When the user changes a default, edit that file. If it doesn't exist yet, create it from `references/worker-order.example.md` with the user's own models.
+3. Call `orchestrator_capabilities` once per thread before the first `delegate_task`, to confirm the model is available.
+4. **Private folders:** when a project's `CLAUDE.md` marks data as private, no cloud worker reads it. If the user chose cloud and the job needs that data, say so and ask to run that job locally.
 
 ---
 
@@ -53,7 +38,7 @@ If missing, run this once:
 ### Step 1 — Bare-bones problem brief
 Write a short, self-contained brief (the worker has none of this conversation's context):
 1. **What's wrong or wanted** in plain words (keep the user's wording where applicable). No guessed root cause, no prescribed implementation, no file list yet.
-2. **Non-obvious context** the worker cannot learn from the repo: decisions already made, user constraints, failed attempts, or pointers to project docs (`AGENTS.md` / `CLAUDE.md`).
+2. **Non-obvious context** the worker cannot learn from the repo: decisions already made, user constraints, failed attempts, or a pointer to the project's `CLAUDE.md` (not every worker loads it by itself).
 3. **Testable done criteria** — a command, failing-then-passing test, metric, or screenshot that proves the job works. *This is the most important line.*
 
 If the project lacks a fast self-test command (or screenshot script for visual work), make building one the first delegated task.
@@ -81,13 +66,15 @@ Run the worker in an isolated workspace with the **approved plan**, **exact allo
 
 ```text
 Worker house rules:
+- You are a delegated worker—do ALL exploration, editing, and verification directly yourself. NEVER load `subagent-delegate`, NEVER call `delegate_task` or `orchestrator_capabilities`, and NEVER spawn subagents or nested workers.
 - Stay strictly inside your assigned workspace/worktree folder; run every command from there.
+- For code navigation (overview map, definitions, callers, downstream impact, related tests), if `wiremap` is installed, run it first (`wiremap map`, `wiremap find <sym>`, `wiremap callers <sym>`, `wiremap impact <target>`, `wiremap tests <target>`) instead of grepping or re-reading every caller file.
 - Work incrementally: finish and save one piece before reading much more. Read at most 3 files per turn; read targeted ranges in long files.
 - Use `edit` for existing files and `write` only for brand-new files. Never rewrite a whole existing file from memory.
 - Only create or modify the approved files listed below. Do not touch anything else.
 - Never delete existing code the task does not ask you to change (imports, definitions, fallbacks, or template tags like <style>/<script>/<link>). If something seems dead, leave it and mention it in your summary.
 - When replacing a function or block, remove the old copy so only one version exists.
-- Run only targeted tests while iterating, then the full required proof after your last edit, and stop once it passes.
+- Run only the tests related to your change, never the full suite unless the brief asks for it. Rerun the brief's proof after your last edit, and stop once it passes.
 - Reply with a concise summary of what changed, anything deleted, and the exact verification commands and results.
 ```
 
@@ -116,6 +103,10 @@ Worker house rules:
 
 ---
 
+### Visual acceptance after integration
+
+When the task requires visual comparison with an approved design or baseline, the main orchestrator must follow [visual-parity-review](../visual-parity-review/SKILL.md) before declaring completion. Use the orchestrator's own model in a fresh context for this review, independently of coding worker order. Skip this step for nonvisual work. Reviewers never spawn workers.
+
 ## 4. Climb Briefs (Optimization & Tuning)
 
 Use this pattern whenever optimizing a measurable metric (FPS, latency, memory, throughput, win rate, accuracy):
@@ -140,5 +131,5 @@ Done: beats target, baseline updated via <check command --update>, losing varian
 ## 5. References
 
 - **Non-T3 / headless CLI execution (`omp` wrapper & clean copies):** read `references/cli-fallback.md`.
-- **Saved worker order (created on first run):** `references/worker-order.md`.
+- **Default cloud and local workers:** `references/worker-order.md` (template: `references/worker-order.example.md`).
 - **Machine-local servers & launchers (optional):** if `references/local-env.md` exists alongside this skill, check it before launching or troubleshooting local models on this machine.

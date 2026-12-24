@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Parity Review"
+  short_description: "Compare implemented UI with approved mockups"
+  default_prompt: "Use $visual-parity-review to independently check the rendered UI against the approved mockups."

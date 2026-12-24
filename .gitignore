@@ -10,5 +10,5 @@ Thumbs.db
 *.log
 
 # Machine-local skill files (keep private)
-skill/subagent-delegate/references/local-env.md
-skill/subagent-delegate/references/worker-order.md
+skills/subagent-delegate/references/local-env.md
+skills/subagent-delegate/references/worker-order.md
