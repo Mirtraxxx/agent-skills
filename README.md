@@ -2,6 +2,8 @@
 
 Make your AI coding agent work like a small team: the strong model you talk to **plans and checks**, and a cheaper model **writes the code**. Your usage lasts longer, and nothing gets handed to you unchecked.
 
+**In a real day of work, the same tokens cost [$223 instead of $345](#how-much-does-it-save): 35% less.**
+
 Made for [T3 Code](https://t3.codes), a free app that runs Claude Code, Codex and Antigravity in one place, using the subscriptions you already have.
 
 ## Setup
@@ -39,6 +41,45 @@ Run it again to update. It never touches a skill you already had or one you edit
 Small edits skip all this, and your agent just does them.
 
 The worker comes from the plan you already have: Sonnet for Claude, Luna for Codex, Helium for Gemini. To change it, say so: *"use Opus as the worker from now on"*.
+
+## How much does it save?
+
+**One real chat, about 25 hours, on a real project.** Opus 5.6 planned and checked, and 26 Sonnet 5.6 workers wrote most of the code. Priced at Claude's API rates:
+
+| | With workers | Same tokens, all on Opus |
+|---|---:|---:|
+| Main chat (Opus) | $65 | $65 |
+| 5 jobs kept on Opus | $36 | $36 |
+| 26 jobs given to Sonnet | **$122** | $244 |
+| **Total** | **$223** | **$345** |
+
+Sonnet wrote 79% of all the output. A typical Sonnet job cost $4.33 instead of $8.66.
+
+On a subscription you don't pay these prices. They only show how much lighter the work is, and your plan may count usage differently.
+
+**WireMap, on two public projects.** Average text your agent has to read to answer one question like "who calls this?":
+
+| Project | Searching by hand | With WireMap | Less to read |
+|---|---:|---:|---:|
+| [Flask](https://github.com/pallets/flask) | ~473 tokens, 3 steps | ~57 tokens, 1 step | **88%** |
+| [Express](https://github.com/expressjs/express) | ~1,521 tokens, 5 steps | ~40 tokens, 1 step | **97%** |
+
+That's the saving on code lookups, not on your whole bill.
+
+<details>
+<summary>How this was measured, and what it doesn't prove</summary>
+
+- **Workers:** token counts come from the logs of that chat and all the worker chats it started that left one. Prices per million tokens in December 2026, input / output / cache read / 1-hour cache write: Opus 5.6 $4 / $20 / $0.20 / $8, Sonnet 5.6 $2 / $10 / $0.10 / $4.
+- The job was not done twice. The right column assumes Opus would have used the same number of tokens as Sonnet. It might have needed fewer, which would make the saving smaller. Sonnet costs half as much per token, so a job only stops saving if it takes Sonnet twice the tokens.
+- It's one chat, with Claude only. Codex and Gemini weren't measured, and your numbers will differ. Small edits save nothing, because your agent does them itself.
+- **WireMap:** 40 generated questions per project, compared with a text search plus reading about 20 lines around the first match in up to 20 files. Tokens are estimated as bytes divided by four. WireMap returned less text in 35 of 40 questions on Flask and 37 of 40 on Express. This measures how much is read, not whether the answers are complete.
+- To repeat it, clone this repo and the project (Flask `49943b5`, Express `43fca52`), then run this in the `wiremap` folder:
+
+  ```bash
+  uv run python -m bench.run --root /path/to/flask --db .wiremap/flask.db --count 40 --seed 42 --output .wiremap/results
+  ```
+
+</details>
 
 ## The skills
 
