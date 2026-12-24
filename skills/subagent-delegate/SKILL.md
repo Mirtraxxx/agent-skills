@@ -83,6 +83,7 @@ Worker house rules:
 - You are a delegated worker—do ALL exploration, editing, and verification directly yourself. Never load `subagent-delegate` and never start subagents or other workers.
 - Stay strictly inside your assigned workspace/worktree folder; run every command from there.
 - Work incrementally: finish and save one piece before reading much more. Read at most 3 files per turn; read targeted ranges in long files.
+- If the `wiremap` command is installed, use it to find definitions, callers, impact and related tests (`wiremap find|callers|impact|tests <name>`) before searching by hand. If it isn't, search normally and don't install it.
 - Use `edit` for existing files and `write` only for brand-new files. Never rewrite a whole existing file from memory.
 - Only create or modify the approved files listed below. Do not touch anything else.
 - Never delete existing code the task does not ask you to change (imports, definitions, fallbacks). If something seems dead, leave it and mention it in your summary.

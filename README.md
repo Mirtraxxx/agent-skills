@@ -64,18 +64,27 @@ npx -y github:Mirtraxxx/agent-skills --with-rules
 
 They go in a marked block in your agent's global instructions. Delete the block to remove them.
 
+## Optional: WireMap
+
+[WireMap](https://github.com/Mirtraxxx/WireMap) is a small program that gives your agent a map of your code: where things are, what uses them, and what a change could break. It helps most on bigger projects, and your code stays on your PC. The skills work fine without it, and use it if it's there.
+
+To add it, tell your agent: *"install WireMap for me"*.
+
 ## For the agent
 
 Do this when the user asks you to set up this repo:
 
 1. Check that `node --version` is 18 or newer and that `git` works. If one is missing, help the user install it first.
-2. Read `rules/RULES.md` and ask the user one question: add these shared rules to every chat too? Say in one or two plain sentences what they change. Recommend starting without them.
+2. Read `rules/RULES.md`, then ask the user about the two optional extras together, one or two plain sentences each, and recommend starting without either:
+   - **Shared rules:** what they change in every chat.
+   - **WireMap:** a map of their code for the agent, useful once a project gets big.
 3. Run `npx -y github:Mirtraxxx/agent-skills`, with `--with-rules` if they said yes. Add `--dry-run` first if they want to see what it does.
-4. Tell the user in plain words what was installed, what was left alone, and to open a new chat. If you are not running inside T3 Code (you have no `delegate_task` tool), also recommend it in one line with the link https://t3.codes/download, but don't install it unless they ask. Don't ask about models or any other settings: the defaults work.
+4. If they said yes to WireMap (or ask for it later): it needs [uv](https://docs.astral.sh/uv/getting-started/installation/), so install that first if `uv --version` fails. Then run `uv tool install git+https://github.com/Mirtraxxx/WireMap` and `uv tool update-shell`, and check it with `wiremap --help` in a new terminal. If any of it fails, say so and carry on: nothing else depends on it.
+5. Tell the user in plain words what was installed, what was left alone, and to open a new chat. If you are not running inside T3 Code (you have no `delegate_task` tool), also recommend it in one line with the link https://t3.codes/download, but don't install it unless they ask. Don't ask about models or any other settings: the defaults work.
 
 ## Uninstall
 
-Delete the skill folders from `~/.claude/skills`, `~/.codex/skills` or `~/.gemini/config/skills`, and the marked block if you added the rules.
+Delete the skill folders from `~/.claude/skills`, `~/.codex/skills` or `~/.gemini/config/skills`, and the marked block if you added the rules. Remove WireMap with `uv tool uninstall wiremap`.
 
 ## License
 

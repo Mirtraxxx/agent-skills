@@ -45,3 +45,7 @@ Fixing each annoyance as it comes can pile up local maximums. Before a friction 
   - Heavily used but buried → propose promoting it closer to the front.
   - Upfront but barely used → flag it for a gut check and ask *what's stopping use* before choosing to **fix/rethink** the underlying utility, **tuck it away or cut it**, or **keep it upfront** (sporadic but important).
   - If an interactive project has no local click/usage tracker yet, remind the user how useful it is for keeping the UI lean and propose adding a lightweight local one.
+
+# Code navigation
+
+If the `wiremap` command is installed, use it first to find definitions, callers, downstream impact and related tests, or to get an overview (`wiremap map`, `wiremap find|callers|impact|tests <name>`). It indexes and updates by itself. Read files only for the logic inside them or for dynamic references. If it isn't installed, search normally and don't bring it up.
