@@ -2,7 +2,7 @@
 
 ## One-time global setup
 
-Install WireMap with `uv tool install git+https://github.com/Mirtraxxx/WireMap`. In T3 Code, Claude Code,
+Install WireMap with `uv tool install "git+https://github.com/Mirtraxxx/agent-skills#subdirectory=wiremap"`. In T3 Code, Claude Code,
 Codex, or Antigravity, register one user-wide stdio server named `wiremap`
 with command `wiremap` and arguments `["mcp", "--auto"]`.
 `wiremap mcp` also defaults to auto mode.

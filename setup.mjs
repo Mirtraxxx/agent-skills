@@ -2,16 +2,18 @@
 // Installs or updates these skills for every coding agent found on this computer.
 //   node setup.mjs                install or update the skills
 //   node setup.mjs --with-rules   also add rules/RULES.md to each agent's global instructions
+//   node setup.mjs --no-wiremap   skip WireMap, the code map in wiremap/ (needs uv)
 //   node setup.mjs --dry-run      show what would happen, change nothing
 // It never touches a skill it did not install, or one that was edited after it was installed.
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const unknown = args.filter((a) => !["--with-rules", "--dry-run"].includes(a));
+const unknown = args.filter((a) => !["--with-rules", "--no-wiremap", "--dry-run"].includes(a));
 if (unknown.length) { console.error(`Unknown option: ${unknown.join(" ")}`); process.exit(2); }
 const dry = args.includes("--dry-run"), withRules = args.includes("--with-rules");
 
@@ -66,5 +68,23 @@ for (const agent of agents) {
     if (!dry && next !== old) fs.writeFileSync(file, next);
     console.log(`  rules: ${next === old ? "already up to date" : "added to"} ${file}`);
   }
+}
+if (!args.includes("--no-wiremap")) console.log(`\nWireMap${dry ? " (dry run, nothing changed)" : ""}\n  ${wiremap()}`);
+
+function wiremap() {
+  const local = path.join(home, ".local/bin", process.platform === "win32" ? "uv.exe" : "uv"); // uv installed moments ago isn't on PATH yet
+  const uv = ["uv", local].find((c) => spawnSync(c, ["--version"]).status === 0);
+  if (!uv) return "skipped: it needs uv (https://docs.astral.sh/uv/getting-started/installation/). Install uv and run this again.";
+  const run = (...a) => spawnSync(uv, a, { encoding: "utf8" });
+  const present = /^wiremap /m.test(run("tool", "list").stdout);
+  if (present) {
+    const receipt = path.join(run("tool", "dir").stdout.trim(), "wiremap", "uv-receipt.toml");
+    if (!fs.existsSync(receipt) || !fs.readFileSync(receipt, "utf8").includes("Mirtraxxx/agent-skills")) return "left alone: you already had it";
+  }
+  if (dry) return present ? "would check for updates" : "would be installed";
+  const r = present ? run("tool", "upgrade", "wiremap") : run("tool", "install", "git+https://github.com/Mirtraxxx/agent-skills#subdirectory=wiremap");
+  if (r.status !== 0) return `could not be ${present ? "updated" : "installed"}, everything else is fine:\n${(r.stderr || String(r.error)).trim()}`;
+  if (!present) run("tool", "update-shell");
+  return present ? "up to date" : "installed (open a new terminal to use the wiremap command)";
 }
 console.log("\nOpen a new chat for the skills to show up.");

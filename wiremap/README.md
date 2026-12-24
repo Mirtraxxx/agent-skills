@@ -10,13 +10,13 @@ service or telemetry. Source stays on your machine.
 Install [uv](https://docs.astral.sh/uv/) and [Git](https://git-scm.com), then run
 
 ```sh
-uv tool install git+https://github.com/Mirtraxxx/WireMap
+uv tool install "git+https://github.com/Mirtraxxx/agent-skills#subdirectory=wiremap"
 ```
 
 WireMap needs Python 3.11 or newer. uv downloads it if you don't have it.
 Update with `uv tool upgrade wiremap`, remove with `uv tool uninstall wiremap`.
 
-To try it on the small example project, clone this repo and run these inside it.
+To try it on the small example project, clone this repo and run these inside its `wiremap` folder.
 
 ```sh
 wiremap index tests/fixtures/mixed
