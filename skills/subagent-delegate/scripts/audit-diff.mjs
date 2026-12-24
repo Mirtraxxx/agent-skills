@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // audit-diff.mjs — provider-agnostic diff guardrail auditor for delegated worker changes.
-// Works on any git repo/worktree (T3 delegate_task, local omp, Codex, Antigravity, Grok).
+// Works on any git repo/worktree (T3 Code, Claude Code, Codex, Antigravity).
 // Node 18+, ES module, zero npm dependencies.
 
 import { spawnSync } from "node:child_process";

@@ -17,7 +17,7 @@ The extreme goal forces structural thinking instead of tiny band-aids; empirical
 - **Measure before touching anything:** Capture a real baseline (timing, size/complexity, or passing user-flow checks) before making edits.
 - **Prove empirically after:** Show real before-and-after numbers or reproduced examples from actually running the code. Never claim victory from reading code alone.
 - **Protect user behavior:** Do not silently break or alter existing user-facing behavior. If a tradeoff changes how the app behaves, pause and ask the user.
-- **Work sequentially:** Test one structural hypothesis or slice at a time. Avoid heavy parallel swarms (especially on local models). Delete losing experiments and temporary debug code before finishing.
+- **Work sequentially:** Test one structural hypothesis or slice at a time. Avoid heavy parallel swarms. Delete losing experiments and temporary debug code before finishing.
 - **Be honest about ceilings:** If the real physical or architectural limit is 8x instead of 100x, report the measured 8x and explain what hits the wall.
 
 ## 2. Playbooks (pick the one matching the request)

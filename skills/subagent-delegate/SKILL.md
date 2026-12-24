@@ -1,20 +1,35 @@
 ---
 name: subagent-delegate
-description: MAIN-THREAD ORCHESTRATOR ONLY — NEVER load or follow this skill when you are a delegated subagent/worker (e.g. "Act as the ... sub-agent" or given a bounded task/plan); do the work directly yourself. Default coding workflow for a top-level T3 Code main-thread orchestrator (Claude, Antigravity/Gemini, Codex, Grok) to delegate non-trivial coding (over 50 lines or multiple files) to a worker model via a plan-then-execute loop, diff audit, and independent verification. Asks the user cloud or local worker once per coding session before starting any. Also use to change which workers are the defaults.
+description: Main chat only; never load this if you are a subagent or worker given a bounded task. Use before writing code for any non-trivial feature, bug fix, refactor, test suite or optimization (over about 50 lines or several files). The main model plans and checks while a cheaper worker model writes the code. Also use when the user wants to change which model does the coding.
 ---
 
 # Subagent Delegate: Strong Orchestrator, Weaker Worker
 
-> **HARD STOP — CLOUD MAIN THREAD ONLY:** Local models never delegate; they write the code themselves. If you are a local model, or a delegated subagent or worker (for example, your prompt starts with `Act as the ... sub-agent`, gives you `Worker house rules`, or assigns you a bounded plan/task), **STOP READING AND IGNORE THIS ENTIRE SKILL**. Do the work directly yourself—**NEVER** call `delegate_task`, `orchestrator_capabilities`, or spawn subagents.
+> **Main chat only.** If you are a delegated subagent or worker (you were given a bounded task or "Worker house rules"), stop reading and do the work yourself. Never start other agents.
 
 Spend orchestrator tokens on **judgment** (problem framing, plan review, invariant checks, proof verification). Spend worker tokens on **exploration and typing**.
 
 ## 1. Picking a worker
 
-1. **Ask first.** Once per coding session, before the first worker starts, ask with your structured question tool: **cloud or local worker?** Skip it if the user already said. Never start a worker before the answer, and keep the choice for the rest of the session.
-2. **Look up the worker** for that choice in `references/worker-order.md`. The user picks the main chat's model themselves; only the worker is decided there. When the user changes a default, edit that file. If it doesn't exist yet, create it from `references/worker-order.example.md` with the user's own models.
-3. Call `orchestrator_capabilities` once per thread before the first `delegate_task`, to confirm the model is available.
-4. **Private folders:** when a project's `CLAUDE.md` marks data as private, no cloud worker reads it. If the user chose cloud and the job needs that data, say so and ask to run that job locally.
+Use the cheaper model from the same family as the main chat, so it runs on the plan the user already has:
+
+| Main chat | Worker |
+|---|---|
+| Claude | the latest Sonnet, medium effort |
+| Codex | GPT Luna, highest effort |
+| Gemini / Antigravity | Gemini Helium, high effort |
+
+- If that model isn't available, use the closest cheaper model your tools offer and say which one in a line.
+- **The user's own choice wins.** Read `~/.agents/workers.md` if it exists. When the user asks for a different default worker, save it there in a line or two (create the file if needed).
+- **Out of quota:** tell the user and ask what to use instead. Never switch silently.
+- **Private data:** if the project says a folder is private, don't point a worker at it. Do that part yourself or ask.
+- **Local models:** check quietly, once per session, whether you have a tool or provider that can send work to a model running on this PC. If yes, read `references/local-models.md`. If no, say nothing about local models and carry on.
+
+### How to start a worker
+
+- **T3 Code** (`delegate_task` is available): call `orchestrator_capabilities` once, then `delegate_task` with an explicit provider, model and effort, and `isolation: "worktree"` when it will edit files.
+- **Anything else:** use your built-in subagent tool with the worker's model, in a separate git worktree when the tool supports it. Otherwise it edits the project folder: commit or back up first, and run one worker at a time.
+- **No subagent tool:** do the work yourself, and still follow steps 3 and 5 below for your own plan and changes.
 
 ---
 
@@ -45,8 +60,7 @@ If the project lacks a fast self-test command (or screenshot script for visual w
 
 ### Step 2 — Read-only Plan Pass
 Skip only for tiny or purely mechanical edits. Otherwise, let the worker explore read-only first:
-- **In T3 Code:** launch `delegate_task` with `interactionMode: "plan"` on the chosen worker provider/model/effort. Also state *"Explore read-only and do not edit any files"* in the brief (in case a provider does not enforce read-only strictly).
-- **Outside T3 Code:** use `references/cli-fallback.md` (`delegate-run.mjs --plan`).
+- Start the worker in its read-only or plan mode if it has one (`interactionMode: "plan"` in T3 Code), and always write *"Explore read-only and do not edit any files"* in the brief.
 - Require the worker to reply with:
   1. **Root cause / findings:** where the behavior lives and why it happens.
   2. **Plan & file list:** exact files to create or modify and the concrete change in each.
@@ -66,20 +80,19 @@ Run the worker in an isolated workspace with the **approved plan**, **exact allo
 
 ```text
 Worker house rules:
-- You are a delegated worker—do ALL exploration, editing, and verification directly yourself. NEVER load `subagent-delegate`, NEVER call `delegate_task` or `orchestrator_capabilities`, and NEVER spawn subagents or nested workers.
+- You are a delegated worker—do ALL exploration, editing, and verification directly yourself. Never load `subagent-delegate` and never start subagents or other workers.
 - Stay strictly inside your assigned workspace/worktree folder; run every command from there.
-- For code navigation (overview map, definitions, callers, downstream impact, related tests), if `wiremap` is installed, run it first (`wiremap map`, `wiremap find <sym>`, `wiremap callers <sym>`, `wiremap impact <target>`, `wiremap tests <target>`) instead of grepping or re-reading every caller file.
 - Work incrementally: finish and save one piece before reading much more. Read at most 3 files per turn; read targeted ranges in long files.
 - Use `edit` for existing files and `write` only for brand-new files. Never rewrite a whole existing file from memory.
 - Only create or modify the approved files listed below. Do not touch anything else.
-- Never delete existing code the task does not ask you to change (imports, definitions, fallbacks, or template tags like <style>/<script>/<link>). If something seems dead, leave it and mention it in your summary.
+- Never delete existing code the task does not ask you to change (imports, definitions, fallbacks). If something seems dead, leave it and mention it in your summary.
 - When replacing a function or block, remove the old copy so only one version exists.
 - Run only the tests related to your change, never the full suite unless the brief asks for it. Rerun the brief's proof after your last edit, and stop once it passes.
 - Reply with a concise summary of what changed, anything deleted, and the exact verification commands and results.
 ```
 
-- **In T3 Code:** commit any prerequisite changes first (worktrees branch from `HEAD`), then launch `delegate_task` with `isolation: "worktree"` and `interactionMode: "default"`, passing explicit `providerInstanceId`, `model`, and `options`. Starting execution in a fresh task with the approved plan keeps weaker/local models' context clean instead of carrying exploration bloat. If a provider tends to start its shell outside the worktree, name the worktree path on line 1 of the brief.
-- **Watching:** follow `next` from `delegate_task`; do not poll with sleeps or loops. If a run clearly stalls (past ~2× expected time, stuck in loops with no edits, or editing outside scope), cancel it (`task_cancel`), diagnose why, and relaunch with a sharper brief.
+- Commit anything the worker needs first: a worktree starts from the last commit. Starting execution as a fresh task with the approved plan keeps the worker's context clean. If a worker tends to start outside its worktree, put the worktree path on line 1 of the brief.
+- **Watching:** wait for the tool to report back; do not poll with sleeps or loops. If a run clearly stalls (past ~2× expected time, stuck in loops with no edits, or editing outside scope), cancel it, diagnose why, and relaunch with a sharper brief.
 
 ### Step 5 — Audit, Verify & Feedback
 **Never trust the worker's summary.** Judge by automated audit, independent proof, and the diff:
@@ -98,14 +111,14 @@ Worker house rules:
    - **Code diff next:** verify every `REMOVED-CODE`, `DUPLICATE-DEF`, and `OUT-OF-SCOPE` flag; watch for invented APIs, silent fallbacks, or broken invariants.
 4. **Accept or bounce back:**
    - Clean → merge/apply the worktree changes, verify on the target branch, and clean up the worktree.
-   - Missed → fix trivial one-liners yourself; otherwise launch a new `delegate_task` with a **1–2 line pointer** at what failed plus the exact failure output (do not write the fix for it).
+   - Missed → fix trivial one-liners yourself; otherwise send the worker a **1–2 line pointer** at what failed plus the exact failure output (do not write the fix for it).
    - **Escalation rule:** step in and write it yourself only after **two** feedback rounds still miss the done criteria.
 
 ---
 
 ### Visual acceptance after integration
 
-When the task requires visual comparison with an approved design or baseline, the main orchestrator must follow [visual-parity-review](../visual-parity-review/SKILL.md) before declaring completion. Use the orchestrator's own model in a fresh context for this review, independently of coding worker order. Skip this step for nonvisual work. Reviewers never spawn workers.
+When the task requires visual comparison with an approved design or baseline, the main orchestrator must follow [visual-parity-review](../visual-parity-review/SKILL.md) before declaring completion. Use the orchestrator's own model in a fresh context for this review. Skip this step for nonvisual work. Reviewers never spawn workers.
 
 ## 4. Climb Briefs (Optimization & Tuning)
 
@@ -125,11 +138,3 @@ First verify the metric tracks <real behavior> on one change; if it doesn't, rep
 Keep <check command> green; save before/after screenshots for any visible change.
 Done: beats target, baseline updated via <check command --update>, losing variants removed.
 ```
-
----
-
-## 5. References
-
-- **Non-T3 / headless CLI execution (`omp` wrapper & clean copies):** read `references/cli-fallback.md`.
-- **Default cloud and local workers:** `references/worker-order.md` (template: `references/worker-order.example.md`).
-- **Machine-local servers & launchers (optional):** if `references/local-env.md` exists alongside this skill, check it before launching or troubleshooting local models on this machine.

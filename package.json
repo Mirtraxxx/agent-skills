@@ -1,0 +1,10 @@
+{
+  "name": "subagent-delegate",
+  "version": "1.0.0",
+  "description": "Skills for coding agents: a strong model plans and checks, a cheaper one writes the code.",
+  "license": "Unlicense",
+  "type": "module",
+  "bin": { "subagent-delegate": "setup.mjs" },
+  "files": ["setup.mjs", "skills", "rules"],
+  "engines": { "node": ">=18" }
+}

@@ -15,8 +15,8 @@ Goal: every weed you pull becomes an automatic guardrail so it cannot grow back.
 
 1. **Confirm approval:** Make sure the user explicitly asked for a gardening pass on this project. If not, propose a brief scope and wait for yes.
 2. **Match the current setup:**
-   - Default to **1–3 high-value weeds, handled sequentially one at a time**, using fast deterministic checks. This keeps runs clean and reliable on both local and cloud models.
-   - Only run expensive multi-replicate blinded instruction evals or parallel sweeps if the user explicitly asks for deep mode (and never on a single-slot local model).
+   - Default to **1–3 high-value weeds, handled sequentially one at a time**, using fast deterministic checks.
+   - Only run expensive multi-replicate blinded instruction evals or parallel sweeps if the user explicitly asks for deep mode.
    - If you skip or shrink an ablation eval, state that clearly so nobody mistakes it for a full blinded eval.
 
 ## 2. What to look for (the pass)

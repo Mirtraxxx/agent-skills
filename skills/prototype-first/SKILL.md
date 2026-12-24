@@ -16,7 +16,7 @@ Never wire a new feature into the real app until the user has tried a quick thro
 - **Optimize for real feel, not plumbing:** Focus on the exact interaction, layout, or real output quality the user needs to judge. Skip persistence, settings wiring, migrations, and deep backend hooks until the feel is approved.
 - **Keep it realistic:** Use realistic sample/offline data (never modify live user data; if real private data or images are needed, stay strictly local and never send them to cloud models).
 - **Show options only when there's a real fork:** If there are 2 genuinely different ways the feature could feel, show both side by side in the prototype rather than describing them in text.
-- **Stay fast and sequential:** Build one focused prototype quickly—don't over-engineer it or spawn heavy parallel runs (especially on local models).
+- **Stay fast and sequential:** Build one focused prototype quickly—don't over-engineer it or spawn heavy parallel runs.
 
 ## 2. Hands-on gut-check gate (hard stop)
 
